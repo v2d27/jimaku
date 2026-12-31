@@ -1,0 +1,43 @@
+# Tests every change on Ubuntu. Packages for all systems are in release.yml.
+name: CI
+on:
+  push:
+    branches: [main]
+    paths-ignore: &texts ["**.md", "docs/**", LICENSE, "packaging/**", .github/workflows/release.yml, .github/workflows/try.yml]
+  pull_request:
+    paths-ignore: *texts
+permissions:
+  contents: read
+# Only the newest change counts.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash -n install.sh && for f in tools/*.sh tools/*/*.sh; do bash -n "$f"; done
+      - id: rust
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      # The translation engine takes ten minutes to build, everything else about one.
+      - uses: actions/cache/restore@v6
+        id: cache
+        with:
+          path: &built |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: ci-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', '.cargo/config.toml') }}
+          restore-keys: ci-${{ steps.rust.outputs.version }}-
+      - run: cargo test --release --locked
+      # Only what main has saved can be used everywhere.
+      - if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: *built
+          key: ${{ steps.cache.outputs.cache-primary-key }}

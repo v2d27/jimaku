@@ -1,40 +1,29 @@
-# Tests every change on Ubuntu. A tag from tools/release.sh is built for all systems and published as a release, which
-# install.sh and install.ps1 download. By hand, it builds the same packages without a release.
+# Builds the packages for all systems. A tag from tools/release.sh is also published as a release, which install.sh and
+# install.ps1 download. On main it runs only when the libraries change: that shows early whether every system still
+# builds, and fills the cache, so that a release does not build the translation engine again.
 name: Release
 on:
   push:
     branches: [main]
     tags: ["[0-9]+-[0-9]+"] # YYYYMMdd-HHmm
-  pull_request:
+    paths: [Cargo.toml, Cargo.lock, ".cargo/**", "vendor/**", tools/package.sh, .github/workflows/release.yml]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 env:
   CARGO_INCREMENTAL: 0
   CARGO_TERM_COLOR: never
+  # The same for every step, otherwise the translation engine is built twice.
+  MACOSX_DEPLOYMENT_TARGET: "14.6"
+  JIMAKU_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
 defaults:
   run:
     shell: bash
 jobs:
-  test:
-    if: github.ref_type != 'tag' && github.event_name != 'workflow_dispatch'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            target
-          key: test-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
-      - run: cargo test --release --locked
   package:
-    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
@@ -47,23 +36,31 @@ jobs:
           - { name: Windows-arm64, runner: windows-11-arm }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
       - name: The tag must look like 20261229-1100
         if: github.ref_type == 'tag'
         run: '[[ "$GITHUB_REF_NAME" =~ ^[0-9]{8}-[0-9]{4}$ ]]'
       - uses: actions/checkout@v7
+      - id: rust
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v6
+        id: cache
         with:
-          fetch-depth: 0
+          path: &built |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: ${{ matrix.name }}-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', '.cargo/config.toml') }}
+          restore-keys: ${{ matrix.name }}-${{ steps.rust.outputs.version }}-
       - name: Build and pack
         run: tools/package.sh
-        env:
-          JIMAKU_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
       - uses: actions/upload-artifact@v7
         with:
           name: Jimaku-${{ matrix.name }}
           path: dist/Jimaku-${{ matrix.name }}.*
           compression-level: 0
+          retention-days: 7
           if-no-files-found: error
       - name: Unit tests
         run: cargo test --release --locked
@@ -71,10 +68,17 @@ jobs:
         run: |
           export XDG_DATA_HOME="$RUNNER_TEMP/data" JIMAKU_WAV=tests/speech.wav
           cargo test --release --locked understands_a_sentence -- --ignored --nocapture
+      # What a tag saves, no other run can use.
+      - if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: *built
+          key: ${{ steps.cache.outputs.cache-primary-key }}
   publish:
     needs: package
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:

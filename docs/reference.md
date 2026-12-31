@@ -210,10 +210,13 @@ goes into `.tools` of this folder. The translation engine takes most of the firs
 | `tools/test-session.sh SCRIPT` | Runs the program in a hidden desktop of its own, with a sound file instead of real sound |
 | `tools/make-screenshots.sh` | Takes the pictures of the README again |
 
-`tools/package.sh` makes the package for the computer it runs on. `tools/release.sh` publishes the current commit: GitHub
-builds and tests all five packages and creates the release (`.github/workflows/release.yml`). **macOS and Windows** on the
-Actions page starts the program there like a person would, plays speech, moves the subtitles with the mouse and keeps the
-pictures (`tools/try`).
+`tools/package.sh` makes the package for the computer it runs on. On GitHub, there are three workflows:
+
+| Workflow | When | What |
+|---|---|---|
+| `ci.yml` | Every change of the program | Tests on Ubuntu |
+| `release.yml` | A tag from `tools/release.sh`; without a release when the libraries change, or by hand | Builds and tests all five packages, and publishes them |
+| `try.yml` | By hand | Uses the program on macOS or Windows like a person would, and keeps the pictures (`tools/try`) |
 
 Scripts for the hidden desktop are in `tools/session`:
 

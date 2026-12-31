@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Publishes the current commit: tags it with the time (YYYYMMdd-HHmm) and pushes the tag.
-# GitHub then builds the packages for all systems and creates the release, see .github/workflows/release.yml.
+# GitHub then builds the packages for all systems and creates the release (.github/workflows/release.yml).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ -z "$(git status --porcelain)" ]] || { echo "There are changes that are not committed." >&2; exit 1; }

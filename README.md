@@ -8,7 +8,7 @@
 Japanese, English, Korean and Chinese speech, translated on your own computer.
 
 [![Release](https://img.shields.io/github/v/release/v2d27/jimaku?label=release&color=336799)](https://github.com/v2d27/jimaku/releases/latest)
-[![Tests](https://github.com/v2d27/jimaku/actions/workflows/release.yml/badge.svg?branch=main&event=push)](https://github.com/v2d27/jimaku/actions/workflows/release.yml)
+[![CI](https://github.com/v2d27/jimaku/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/v2d27/jimaku/actions/workflows/ci.yml)
 [![Ubuntu, macOS, Windows](https://img.shields.io/badge/for-Ubuntu%20%7C%20macOS%20%7C%20Windows-336799)](#install)
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-336799)](LICENSE)
 

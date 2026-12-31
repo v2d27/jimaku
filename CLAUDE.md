@@ -56,8 +56,10 @@ Slint, window in English and Vietnamese, public at https://github.com/v2d27/jima
 - The small models lose sentences when they get several at once, and turn yen into dollars: see `split` and `keep_currency`.
 - `src/system`, `src/tray` and `src/sound` have the differences between the systems. `vendor/softbuffer` is changed for
   transparent subtitles on macOS and Windows.
-- A release (`tools/release.sh`) is built on GitHub: Ubuntu and Windows for x64 and arm64, macOS only for arm64 (the
-  owner does not want Intel Macs). Versions are the time of the release: `YYYYMMdd-HHmm`. This is free only while the
+- `ci.yml` tests every change on Ubuntu. `release.yml` builds the packages: for a tag of `tools/release.sh`, and on main
+  only when the libraries change, which also fills the cache for the next release. Keep both quick: the translation
+  engine takes ten minutes, so it has to come out of the cache.
+- A release is for Ubuntu and Windows on x64 and arm64, and macOS only on arm64 (the owner does not want Intel Macs). Versions are the time of the release: `YYYYMMdd-HHmm`. This is free only while the
   repository is public. In a private one, macOS and Windows cost a lot of money: do not start them there without asking.
   Changes are checked on Linux first.
 - On Ubuntu, subtitles need X11 (XWayland): a Wayland window cannot place itself or stay on top.
