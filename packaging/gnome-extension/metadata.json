@@ -1,0 +1,7 @@
+{
+  "uuid": "jimaku@local",
+  "name": "Jimaku",
+  "description": "A left click on the Jimaku icon starts and stops the subtitles. The right click opens the menu.",
+  "url": "https://github.com/v2d27/jimaku",
+  "shell-version": ["45", "46", "47", "48", "49", "50"]
+}

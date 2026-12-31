@@ -1,0 +1,451 @@
+import { ScrollView, ListView, ComboBox, Palette, ProgressIndicator } from "std-widgets.slint";
+import { Theme, Body, Hint, Strong, Title, Line, Press, Section, Action, Tabs } from "theme.slint";
+import { Page, SlideRow, SwitchRow, ChoiceRow, ColorRow } from "widgets.slint";
+import { AboutPage } from "about.slint";
+import { Api, LineView, TalkView } from "api.slint";
+
+export * from "api.slint";
+export { Overlay } from "overlay.slint";
+
+component NavItem inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> active;
+    in property <bool> collapsed;
+    in property <color> tint: root.active ? Theme.text : Theme.soft;
+    out property <bool> has-hover: press.has-hover;
+    callback clicked;
+    height: 34px;
+    border-radius: 4px;
+    background: active ? Theme.selected : press.has-hover ? Theme.hover : transparent;
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-checked: root.active;
+    accessible-action-default => { root.clicked(); }
+    Image { x: 10px; width: 20px; height: 20px; source: root.icon; colorize: root.tint; }
+    if !root.collapsed: Text {
+        x: 42px; width: parent.width - 50px; height: parent.height;
+        text: root.text; font-size: 14px; font-weight: root.active ? 600 : 400; vertical-alignment: center; overflow: elide;
+        color: root.active ? Theme.text : Theme.soft;
+    }
+    press := Press { clicked => { root.clicked(); } }
+}
+
+// Text that can be marked with the mouse and copied: Ctrl+C or the right button.
+component Marked inherits VerticalLayout {
+    in property <string> text;
+    in property <color> ink;
+    in property <length> size;
+    in property <string> font;
+    ContextMenuArea {
+        Menu {
+            MenuItem { title: @tr("Copy"); activated => { if (words.anchor-position-byte-offset == words.cursor-position-byte-offset) { words.select-all(); } words.copy(); } }
+            MenuItem { title: @tr("Select all"); activated => { words.select-all(); } }
+        }
+        VerticalLayout {
+            words := TextInput {
+                read-only: true; single-line: false; wrap: word-wrap;
+                text: root.text; color: root.ink; font-size: root.size; font-family: root.font;
+                selection-background-color: Theme.accent; selection-foreground-color: Theme.on-accent;
+            }
+        }
+    }
+}
+
+component TextRow inherits Rectangle {
+    in property <LineView> line;
+    in property <string> font;
+    callback copy(string);
+    // Under the mouse, also while it is on the text or the take.
+    area := TouchArea { }
+    HorizontalLayout {
+        spacing: 14px; padding-top: 7px; padding-bottom: 7px;
+        Hint { text: root.line.time; width: 56px; vertical-alignment: top; }
+        VerticalLayout {
+            spacing: 2px; horizontal-stretch: 1;
+            Marked { text: root.line.vietnamese == "" ? "…" : root.line.vietnamese; ink: root.line.done ? Theme.text : Theme.soft; size: 15px; font: root.font; }
+            Marked { text: root.line.original; ink: Theme.soft; size: 13px; font: root.line.font; }
+        }
+        VerticalLayout {
+            alignment: start;
+            Rectangle {
+                property <bool> copied;
+                width: 30px; height: 28px; border-radius: 4px;
+                background: take.has-hover ? Theme.hover : transparent;
+                accessible-role: button; accessible-label: @tr("Copy this sentence");
+                accessible-action-default => { take.clicked(); }
+                Image {
+                    width: 18px; height: 18px; source: parent.copied ? @image-url("icons/check.svg") : @image-url("icons/copy.svg");
+                    colorize: parent.copied ? Theme.ok : Theme.soft; opacity: area.has-hover || take.has-hover || take.has-focus || parent.copied ? 1 : 0.45;
+                }
+                take := Press { clicked => { root.copy(root.line.vietnamese + "\n" + root.line.original); parent.copied = true; } }
+                Timer { interval: 1.5s; running: parent.copied; triggered => { parent.copied = false; } }
+            }
+        }
+    }
+}
+
+// One of the two ways to translate.
+component QualityRow inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> help;
+    in property <string> size;
+    in property <bool> used;
+    in property <bool> ready;
+    in property <bool> loading;
+    in property <bool> busy;
+    in property <float> progress;
+    callback use;
+    callback download;
+    spacing: 16px;
+    VerticalLayout {
+        horizontal-stretch: 1; alignment: center; spacing: 4px;
+        Body { text: root.name; font-weight: 600; }
+        Hint { text: root.help; }
+        if root.loading: ProgressIndicator { progress: root.progress; height: 4px; }
+    }
+    VerticalLayout {
+        alignment: center; width: 170px;
+        if root.loading: Action { text: @tr("Stop") + "  " + floor(root.progress * 100) + "%"; clicked => { Api.stop-download(); } }
+        if !root.loading && !root.ready: Action { text: @tr("Download {}", root.size); primary: root.used; enabled: !root.busy; clicked => { root.download(); } }
+        if !root.loading && root.ready && !root.used: Action { text: @tr("Use"); clicked => { root.use(); } }
+        if !root.loading && root.ready && root.used: Body { text: "✓  " + @tr("In use"); color: Theme.ok; horizontal-alignment: center; }
+    }
+}
+
+export component Dashboard inherits Window {
+    title: "Jimaku";
+    icon: @image-url("icon.svg");
+    in property <string> font;
+    in property <bool> dark: true;
+    // 0 subtitles, 1 appearance, 2 translation, 3 transcript, 4 settings
+    in-out property <int> tab: 0;
+    // 0 general, 1 about
+    in-out property <int> settings-tab: 0;
+    in property <string> message;
+    in property <bool> message-bad;
+    in property <string> version;
+    in property <string> config-path;
+    // Starts or stops the subtitles.
+    in property <string> command;
+    // The icon is at another place there.
+    in property <bool> windows;
+    in property <bool> collapsed;
+    // Name of the page under the mouse, while the sidebar shows only symbols.
+    property <string> tip-text;
+    property <length> tip-y;
+
+    // 0 off, 1 loading, 2 listening
+    in property <int> state;
+    // 0 Japanese, 1 English, 2 Korean, 3 Chinese
+    in property <int> spoken;
+    in property <int> source;
+    in property <int> updates;
+    in property <[LineView]> latest;
+    in property <[LineView]> transcript;
+    in property <[TalkView]> talks;
+
+    in property <int> quality;
+    in property <bool> light-ready;
+    in property <bool> best-ready;
+    in property <string> light-size;
+    in property <string> best-size;
+    // -1 none, otherwise what is being downloaded.
+    in property <int> loading: -1;
+    in property <float> progress;
+
+    in property <int> size;
+    in property <bool> bold;
+    in property <bool> outline;
+    in property <color> ink;
+    in property <bool> original;
+    in property <int> original-size;
+    in property <color> original-color;
+    in property <color> back;
+    in property <int> opacity-percent;
+    in property <int> lines;
+    in property <int> wide;
+    in property <int> place;
+    in property <int> margin;
+    in property <int> hide-after;
+    in property <[string]> fonts;
+    in property <int> font-index;
+
+    in property <int> language;
+    in property <int> theme;
+    in property <bool> start-listening;
+
+    in property <bool> newer;
+    in property <bool> asking;
+    in property <bool> upgrading;
+    in property <bool> check-updates;
+    in property <string> update-state;
+    in property <string> update-checked;
+
+    property <bool> ready: root.quality == 0 ? root.light-ready : root.best-ready;
+
+    init => { Theme.dark = root.dark; Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
+    changed dark => { Theme.dark = root.dark; Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
+    changed tab => { Api.page(root.tab); }
+
+    public function copy(text: string) { clipboard.text = text; clipboard.select-all(); clipboard.copy(); }
+    callback copy-transcript();
+    // Slint has no other way to reach the clipboard.
+    clipboard := TextInput { visible: false; width: 0px; height: 0px; }
+
+    function show-tip(on: bool, text: string, y: length) {
+        if (on && root.collapsed) { root.tip-text = text; root.tip-y = y; }
+        else if (root.tip-text == text) { root.tip-text = ""; }
+    }
+
+    background: Theme.bg;
+    default-font-size: 14px;
+    default-font-family: root.font;
+    min-width: 820px; min-height: 560px;
+    preferred-width: 940px; preferred-height: 660px;
+
+    HorizontalLayout {
+        side := Rectangle {
+            width: root.collapsed ? 57px : 200px;
+            clip: true;
+            animate width { duration: 160ms; easing: ease-out; }
+            VerticalLayout {
+                padding: 8px; padding-right: 9px; spacing: 2px;
+                Rectangle {
+                    height: 44px;
+                    if !root.collapsed: Text { x: 10px; text: "Jimaku"; color: Theme.text; font-size: 16px; font-weight: 600; }
+                    Rectangle {
+                        x: root.collapsed ? 0px : parent.width - self.width; width: 40px; height: 36px; border-radius: 4px;
+                        background: fold.has-hover ? Theme.hover : transparent;
+                        accessible-role: button;
+                        accessible-label: root.collapsed ? @tr("Expand sidebar") : @tr("Collapse sidebar");
+                        accessible-action-default => { fold.clicked(); }
+                        Image { width: 20px; height: 20px; source: @image-url("icons/sidebar.svg"); colorize: Theme.soft; }
+                        fold := Press { clicked => { root.tip-text = ""; Api.set("sidebar", root.collapsed ? 0 : 1); } }
+                    }
+                }
+                for t in [
+                    { id: 0, text: @tr("Subtitles"), icon: @image-url("icons/subtitles.svg") },
+                    { id: 1, text: @tr("Appearance"), icon: @image-url("icons/appearance.svg") },
+                    { id: 2, text: @tr("Translation"), icon: @image-url("icons/translation.svg") },
+                    { id: 3, text: @tr("Transcript"), icon: @image-url("icons/logs.svg") },
+                ]: NavItem {
+                    text: t.text; icon: t.icon; active: root.tab == t.id; collapsed: root.collapsed;
+                    clicked => { root.tab = t.id; }
+                    changed has-hover => { root.show-tip(self.has-hover, t.text, self.absolute-position.y); }
+                }
+                Rectangle { vertical-stretch: 1; }
+                if root.newer && root.check-updates && root.collapsed: NavItem {
+                    text: root.upgrading ? @tr("Upgrading…") : @tr("Restart to upgrade"); icon: @image-url("icons/upgrade.svg"); tint: Theme.accent; collapsed: true;
+                    clicked => { Api.upgrade(); }
+                    changed has-hover => { root.show-tip(self.has-hover, self.text, self.absolute-position.y); }
+                }
+                if root.newer && root.check-updates && !root.collapsed: HorizontalLayout {
+                    alignment: start; padding-left: 10px; padding-bottom: 6px;
+                    Action {
+                        text: root.upgrading ? @tr("Upgrading…") : @tr("Restart to upgrade");
+                        primary: true; quiet: true; enabled: !root.upgrading;
+                        clicked => { Api.upgrade(); }
+                    }
+                }
+                NavItem {
+                    text: @tr("Settings"); icon: @image-url("icons/settings.svg"); active: root.tab == 4; collapsed: root.collapsed;
+                    clicked => { root.tab = 4; }
+                    changed has-hover => { root.show-tip(self.has-hover, self.text, self.absolute-position.y); }
+                }
+                if !root.collapsed: Rectangle {
+                    height: 24px; border-radius: 4px;
+                    background: about.has-hover ? Theme.hover : transparent;
+                    accessible-role: button;
+                    accessible-label: @tr("Version {}", root.version);
+                    accessible-action-default => { about.clicked(); }
+                    Hint { x: 10px; width: parent.width - 10px; text: @tr("Version {}", root.version); vertical-alignment: center; wrap: no-wrap; font-size: 12px; }
+                    about := Press { clicked => { root.settings-tab = 1; root.tab = 4; } }
+                }
+            }
+            Rectangle { x: parent.width - 1px; width: 1px; background: Theme.line; }
+        }
+        VerticalLayout {
+            if root.tab == 0: Page {
+                heading: @tr("Subtitles");
+                intro: @tr("Speech on this computer, translated to Vietnamese while you listen. Nothing is sent anywhere.");
+                ChoiceRow {
+                    label: @tr("Language spoken"); help: @tr("Choose it before you start. Each one is downloaded once.");
+                    options: [@tr("Japanese"), @tr("English"), @tr("Korean"), @tr("Chinese")]; current: root.spoken;
+                    chosen(i) => { Api.set("spoken", i); }
+                }
+                HorizontalLayout {
+                    spacing: 16px;
+                    VerticalLayout {
+                        alignment: center; horizontal-stretch: 1; spacing: 2px;
+                        Strong { text: !root.ready ? @tr("The translation has to be downloaded first") : root.state == 0 ? @tr("Off") : root.state == 1 ? @tr("Starting…") : @tr("Listening"); color: root.state == 2 ? Theme.ok : Theme.text; }
+                        if root.loading >= 0: ProgressIndicator { progress: root.progress; height: 4px; }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        if root.ready: Action { text: root.state == 0 ? @tr("Start") : @tr("Stop"); icon: root.state == 0 ? @image-url("icons/play.svg") : @image-url("icons/stop.svg"); primary: root.state == 0; width: 150px; clicked => { Api.toggle(); } }
+                        if !root.ready && root.loading < 0: Action { text: @tr("Download {}", root.quality == 0 ? root.light-size : root.best-size); primary: true; clicked => { Api.download(root.quality); } }
+                        if !root.ready && root.loading >= 0: Action { text: @tr("Stop") + "  " + floor(root.progress * 100) + "%"; width: 150px; clicked => { Api.stop-download(); } }
+                    }
+                }
+                Line { }
+                ChoiceRow {
+                    label: @tr("Listen to"); help: @tr("The computer: videos, calls and games. Your microphone is not used, so you can talk in a meeting. The microphone: people near you.");
+                    options: [@tr("Computer"), @tr("Microphone")]; current: root.source;
+                    chosen(i) => { Api.set("source", i); }
+                }
+                ChoiceRow {
+                    label: @tr("New text"); help: @tr("While somebody speaks. More often shows words sooner and needs more of the processor.");
+                    options: [@tr("At pauses"), @tr("Normal"), @tr("Fast")]; current: root.updates;
+                    chosen(i) => { Api.set("updates", i); }
+                }
+                Section {
+                    heading: @tr("Last sentences"); gap: 0px;
+                    if root.latest.length == 0: Hint { text: root.state == 2 ? @tr("Waiting for speech.") : @tr("Sentences appear here and on the screen."); }
+                    for l in root.latest: TextRow { line: l; font: root.font; copy(t) => { root.copy(t); } }
+                }
+            }
+            if root.tab == 1: Page {
+                heading: @tr("Appearance");
+                intro: @tr("The example on the screen shows every change. Drag it with the mouse to put the subtitles anywhere.");
+                Section {
+                    heading: @tr("Place");
+                    ChoiceRow { label: @tr("Position"); options: [@tr("Bottom"), @tr("Top"), @tr("Where I drag it")]; current: root.place; chosen(i) => { Api.set("place", i); } }
+                    if root.place != 2: SlideRow { label: @tr("Distance from the edge"); value: root.margin; minimum: 0; maximum: 40; step: 1; describe(v) => { return round(v) + "%"; } commit(v) => { Api.set("margin", v); return v; } }
+                    SlideRow { label: @tr("Width"); value: root.wide; minimum: 20; maximum: 100; describe(v) => { return round(v) + "%"; } commit(v) => { Api.set("width", v); return v; } }
+                    SlideRow { label: @tr("Sentences at once"); value: root.lines; minimum: 1; maximum: 5; step: 1; describe(v) => { return round(v); } commit(v) => { Api.set("lines", v); return v; } }
+                    SlideRow { label: @tr("Hide after silence"); value: root.hide-after; minimum: 0; maximum: 60; step: 1; describe(v) => { return round(v) == 0 ? @tr("Never") : @tr("{} seconds", round(v)); } commit(v) => { Api.set("hide_after", v); return v; } }
+                }
+                Section {
+                    heading: @tr("Vietnamese");
+                    SlideRow { label: @tr("Text size"); value: root.size; minimum: 14; maximum: 96; step: 1; describe(v) => { return round(v) + " px"; } commit(v) => { Api.set("size", v); return v; } }
+                    ColorRow { label: @tr("Text colour"); colors: [#ffffff, #ffd866, #7fe0a7, #7cc7ff, #ffb3c7, #1f1f1f]; current: root.ink; chosen(c) => { Api.set-color("color", c); } }
+                    HorizontalLayout {
+                        spacing: 16px;
+                        VerticalLayout { alignment: center; horizontal-stretch: 1; Body { text: @tr("Font"); font-weight: 500; } }
+                        ComboBox { width: 260px; model: root.fonts; current-index: root.font-index; selected => { Api.set-font(self.current-index); } accessible-label: @tr("Font"); }
+                    }
+                    SwitchRow { label: @tr("Bold"); checked: root.bold; toggled(v) => { Api.set("bold", v ? 1 : 0); } }
+                    SwitchRow { label: @tr("Dark edge around letters"); checked: root.outline; toggled(v) => { Api.set("outline", v ? 1 : 0); } }
+                }
+                Section {
+                    heading: @tr("Original text");
+                    SwitchRow { label: @tr("Show what was said"); help: @tr("Above the translation. It also appears a moment earlier."); checked: root.original; toggled(v) => { Api.set("original", v ? 1 : 0); } }
+                    if root.original: SlideRow { label: @tr("Text size"); help: @tr("Compared with Vietnamese"); value: root.original-size; minimum: 30; maximum: 120; describe(v) => { return round(v) + "%"; } commit(v) => { Api.set("original_size", v); return v; } }
+                    if root.original: ColorRow { label: @tr("Text colour"); colors: [#ffffff, #ffd866, #7fe0a7, #7cc7ff, #ffb3c7, #1f1f1f]; current: root.original-color; chosen(c) => { Api.set-color("original_color", c); } }
+                }
+                Section {
+                    heading: @tr("Background");
+                    SlideRow { label: @tr("Strength"); value: root.opacity-percent; minimum: 0; maximum: 100; describe(v) => { return round(v) == 0 ? @tr("None") : round(v) + "%"; } commit(v) => { Api.set("opacity", v); return v; } }
+                    ColorRow { label: @tr("Colour"); colors: [#000000, #1f2a44, #14352a, #4a1f2c, #5a5a5a, #ffffff]; current: root.back; chosen(c) => { Api.set-color("background", c); } }
+                }
+            }
+            if root.tab == 2: Page {
+                heading: @tr("Translation");
+                intro: @tr("Both work without internet once they are downloaded.");
+                QualityRow {
+                    name: @tr("Light"); used: root.quality == 0; ready: root.light-ready; size: root.light-size;
+                    help: @tr("Quick, with little memory and processor time. Goes through English, so details can get lost.");
+                    loading: root.loading == 0; busy: root.loading >= 0; progress: root.progress;
+                    use => { Api.set("quality", 0); } download => { Api.download(0); }
+                }
+                Line { }
+                QualityRow {
+                    name: @tr("Best"); used: root.quality == 1; ready: root.best-ready; size: root.best-size;
+                    help: @tr("Meta's NLLB 1.3B. More correct, but needs about 2 GB of memory and more processor time. Not for commercial use.");
+                    loading: root.loading == 1; busy: root.loading >= 0; progress: root.progress;
+                    use => { Api.set("quality", 1); } download => { Api.download(1); }
+                }
+                Line { }
+                Hint { text: @tr("Machine translation makes mistakes that sound right. Do not rely on it for medical, legal or money matters."); }
+            }
+            if root.tab == 3: Rectangle { VerticalLayout {
+                padding: 28px; padding-top: 22px; spacing: 16px;
+                VerticalLayout {
+                    spacing: 4px;
+                    Title { text: @tr("Transcript"); }
+                    Hint { text: @tr("Every start of the subtitles is a conversation of its own. They stay on this computer until you delete them."); font-size: 14px; }
+                }
+                Line { }
+                if root.talks.length == 0: Hint { text: @tr("No sentences yet."); vertical-stretch: 1; vertical-alignment: top; }
+                if root.talks.length > 0: HorizontalLayout {
+                    spacing: 18px; vertical-stretch: 1;
+                    ListView {
+                        width: 158px;
+                        for t[i] in root.talks: Rectangle {
+                            height: 50px; border-radius: 4px;
+                            background: t.open ? Theme.selected : pick.has-hover ? Theme.hover : transparent;
+                            accessible-role: list-item; accessible-label: t.started + ", " + t.about;
+                            accessible-action-default => { pick.clicked(); }
+                            VerticalLayout {
+                                padding-left: 10px; alignment: center; spacing: 2px;
+                                Body { text: t.started; font-weight: t.open ? 600 : 400; }
+                                Hint { text: t.about; font-size: 12px; wrap: no-wrap; }
+                            }
+                            pick := Press { clicked => { Api.open-talk(i); } }
+                        }
+                    }
+                    Rectangle { width: 1px; background: Theme.line; }
+                    VerticalLayout {
+                        spacing: 10px; horizontal-stretch: 1;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Action { text: @tr("Copy all"); quiet: true; clicked => { root.copy-transcript(); } }
+                            Action { text: @tr("Save as {}", "Markdown"); quiet: true; clicked => { Api.save-transcript("md"); } }
+                            Action { text: @tr("Save as {}", "SRT"); quiet: true; clicked => { Api.save-transcript("srt"); } }
+                            Rectangle { horizontal-stretch: 1; }
+                            // Asks once, because nothing brings a conversation back.
+                            Action {
+                                property <bool> sure;
+                                text: sure ? @tr("Delete for good?") : @tr("Delete"); danger: sure; quiet: true;
+                                clicked => { if (self.sure) { Api.remove-talk(); } self.sure = !self.sure; }
+                                Timer { interval: 4s; running: parent.sure; triggered => { parent.sure = false; } }
+                            }
+                        }
+                        ListView {
+                            vertical-stretch: 1;
+                            // Follows the newest sentence, but not while somebody reads further up.
+                            property <bool> follow: true;
+                            property <length> end: min(0px, self.visible-height - self.content-height);
+                            changed end => { if (self.follow) { self.content-y = self.end; } }
+                            scrolled => { self.follow = self.content-y <= self.end + 30px; }
+                            init => { self.content-y = self.end; }
+                            for l in root.transcript: TextRow { line: l; font: root.font; copy(t) => { root.copy(t); } }
+                        }
+                    }
+                }
+            } }
+            if root.tab == 4: Page {
+                heading: @tr("Settings");
+                Tabs { options: [@tr("General"), @tr("About")]; current: root.settings-tab; chosen(i) => { root.settings-tab = i; } }
+                if root.settings-tab == 1: AboutPage {
+                    version: root.version; newer: root.newer; asking: root.asking; upgrading: root.upgrading;
+                    check-updates: root.check-updates; update-state: root.update-state; update-checked: root.update-checked;
+                }
+                if root.settings-tab == 0: ChoiceRow { label: @tr("Language"); options: [@tr("Like the computer"), "English", "Tiếng Việt"]; current: root.language; chosen(i) => { Api.set("language", i); } }
+                if root.settings-tab == 0: ChoiceRow { label: @tr("Theme"); options: [@tr("Dark"), @tr("Light theme")]; current: root.theme; chosen(i) => { Api.set("theme", i); } }
+                if root.settings-tab == 0: SwitchRow { label: @tr("Start the subtitles when Jimaku opens"); checked: root.start-listening; toggled(v) => { Api.set("start_listening", v ? 1 : 0); } }
+                if root.settings-tab == 0: Section {
+                    heading: @tr("Good to know"); gap: 8px;
+                    Hint { text: root.windows ? @tr("While Jimaku listens, and also afterwards, closing this window does not end it. The icon next to the clock starts and stops the subtitles, opens the window and quits.") : @tr("While Jimaku listens, and also afterwards, closing this window does not end it. The icon at the top of the screen starts and stops the subtitles, opens the window and quits."); }
+                    Hint { text: @tr("For a keyboard shortcut, let the computer run this command: {}", root.command); }
+                    Hint { text: @tr("Settings file: {}", root.config-path); }
+                }
+            }
+        }
+    }
+    // Over the page, so that nothing moves away from under the mouse.
+    if root.message != "": Rectangle {
+        x: side.width + (parent.width - side.width - self.width) / 2; y: parent.height - self.height - 18px;
+        width: min(parent.width - side.width - 40px, said.preferred-width + 32px); height: said.preferred-height + 20px;
+        border-radius: 6px; background: Theme.bg; border-width: 1px; border-color: root.message-bad ? Theme.critical : Theme.ok;
+        Rectangle { border-radius: 6px; background: (root.message-bad ? Theme.critical : Theme.ok).with-alpha(18%); }
+        said := Text { width: parent.width - 32px; text: root.message; color: Theme.text; font-size: 14px; font-weight: 500; wrap: word-wrap; vertical-alignment: center; }
+    }
+
+    if root.tip-text != "" && root.collapsed: Rectangle {
+        x: 62px; y: root.tip-y + 3px; width: tip.preferred-width + 20px; height: 28px; border-radius: 4px;
+        background: Theme.text;
+        tip := Text { text: root.tip-text; color: Theme.bg; font-size: 13px; vertical-alignment: center; }
+    }
+}

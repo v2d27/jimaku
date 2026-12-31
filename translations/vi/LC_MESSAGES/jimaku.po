@@ -1,0 +1,430 @@
+# Vietnamese texts of Jimaku, used by the window (Slint) and by src/i18n.rs.
+# One line per text.
+msgid ""
+msgstr "Language: vi\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Settings file has a mistake: {}"
+msgstr "Tệp cài đặt có lỗi: {}"
+
+msgid "The translation has to be downloaded first"
+msgstr "Cần tải bản dịch về trước"
+
+msgid "Standard font"
+msgstr "Phông chữ mặc định"
+
+msgid "Downloaded"
+msgstr "Đã tải xong"
+
+msgid "Copied"
+msgstr "Đã sao chép"
+
+msgid "Saved: {}"
+msgstr "Đã lưu: {}"
+
+msgid "Cannot record sound with pw-record: {}"
+msgstr "Không thu được âm thanh bằng pw-record: {}"
+
+msgid "The sound of the computer ended."
+msgstr "Âm thanh của máy đã bị ngắt."
+
+msgid "Download stopped"
+msgstr "Đã dừng tải"
+
+msgid "The download failed. Check the internet connection and try again."
+msgstr "Tải không thành công. Hãy kiểm tra mạng và thử lại."
+
+msgid "{} is damaged, try again"
+msgstr "{} bị hỏng, hãy thử lại"
+
+msgid "Subtitles"
+msgstr "Phụ đề"
+
+msgid "Appearance"
+msgstr "Hiển thị"
+
+msgid "Translation"
+msgstr "Bản dịch"
+
+msgid "Transcript"
+msgstr "Nội dung đã nghe"
+
+msgid "Settings"
+msgstr "Cài đặt"
+
+msgid "Version {}"
+msgstr "Phiên bản {}"
+
+msgid "Stop"
+msgstr "Dừng"
+
+msgid "Start"
+msgstr "Bắt đầu"
+
+msgid "Download {}"
+msgstr "Tải về {}"
+
+msgid "Use"
+msgstr "Dùng"
+
+msgid "In use"
+msgstr "Đang dùng"
+
+msgid "Speech on this computer, translated to Vietnamese while you listen. Nothing is sent anywhere."
+msgstr "Dịch lời nói trên máy này sang tiếng Việt ngay khi bạn nghe. Không có gì được gửi đi đâu."
+
+msgid "Off"
+msgstr "Đang tắt"
+
+msgid "Starting…"
+msgstr "Đang khởi động…"
+
+msgid "Listening"
+msgstr "Đang nghe"
+
+msgid "Listen to"
+msgstr "Nghe từ"
+
+msgid "Computer"
+msgstr "Máy tính"
+
+msgid "Microphone"
+msgstr "Micrô"
+
+msgid "New text"
+msgstr "Cập nhật chữ"
+
+msgid "While somebody speaks. More often shows words sooner and needs more of the processor."
+msgstr "Trong khi có người nói. Cập nhật nhanh thì chữ hiện sớm hơn nhưng tốn bộ xử lý hơn."
+
+msgid "At pauses"
+msgstr "Khi ngắt câu"
+
+msgid "Normal"
+msgstr "Bình thường"
+
+msgid "Fast"
+msgstr "Nhanh"
+
+msgid "Last sentences"
+msgstr "Các câu gần nhất"
+
+msgid "Waiting for speech."
+msgstr "Đang chờ có người nói."
+
+msgid "Sentences appear here and on the screen."
+msgstr "Các câu sẽ hiện ở đây và trên màn hình."
+
+msgid "The example on the screen shows every change. Drag it with the mouse to put the subtitles anywhere."
+msgstr "Phụ đề mẫu trên màn hình cho thấy mọi thay đổi. Dùng chuột kéo để đặt phụ đề ở bất cứ đâu."
+
+msgid "Place"
+msgstr "Vị trí"
+
+msgid "Position"
+msgstr "Chỗ đặt"
+
+msgid "Bottom"
+msgstr "Dưới"
+
+msgid "Top"
+msgstr "Trên"
+
+msgid "Where I drag it"
+msgstr "Nơi tôi kéo đến"
+
+msgid "Distance from the edge"
+msgstr "Khoảng cách tới mép"
+
+msgid "Width"
+msgstr "Chiều rộng"
+
+msgid "Sentences at once"
+msgstr "Số câu cùng lúc"
+
+msgid "Hide after silence"
+msgstr "Ẩn sau khi im lặng"
+
+msgid "Never"
+msgstr "Không bao giờ"
+
+msgid "{} seconds"
+msgstr "{} giây"
+
+msgid "Vietnamese"
+msgstr "Tiếng Việt"
+
+msgid "Text size"
+msgstr "Cỡ chữ"
+
+msgid "Text colour"
+msgstr "Màu chữ"
+
+msgid "Font"
+msgstr "Phông chữ"
+
+msgid "Bold"
+msgstr "Chữ đậm"
+
+msgid "Dark edge around letters"
+msgstr "Viền tối quanh chữ"
+
+msgid "Language spoken"
+msgstr "Ngôn ngữ được nói"
+
+msgid "Choose it before you start. Each one is downloaded once."
+msgstr "Hãy chọn trước khi bắt đầu. Mỗi ngôn ngữ chỉ cần tải về một lần."
+
+msgid "English"
+msgstr "Tiếng Anh"
+
+msgid "Korean"
+msgstr "Tiếng Hàn"
+
+msgid "Chinese"
+msgstr "Tiếng Trung"
+
+msgid "Original text"
+msgstr "Lời gốc"
+
+msgid "Cannot record sound: {}"
+msgstr "Không thu được âm thanh: {}"
+
+msgid "This computer has no sound device."
+msgstr "Máy này không có thiết bị âm thanh."
+
+msgid "Japanese"
+msgstr "Tiếng Nhật"
+
+msgid "Show what was said"
+msgstr "Hiện lời gốc"
+
+msgid "Above the translation. It also appears a moment earlier."
+msgstr "Nằm trên bản dịch và hiện sớm hơn một chút."
+
+msgid "Compared with Vietnamese"
+msgstr "So với tiếng Việt"
+
+msgid "Background"
+msgstr "Nền"
+
+msgid "Strength"
+msgstr "Độ đậm"
+
+msgid "None"
+msgstr "Không có"
+
+msgid "Colour"
+msgstr "Màu"
+
+msgid "Both work without internet once they are downloaded."
+msgstr "Cả hai đều chạy không cần mạng sau khi tải về."
+
+msgid "Light"
+msgstr "Nhẹ"
+
+msgid "Quick, with little memory and processor time. Goes through English, so details can get lost."
+msgstr "Nhanh, tốn ít bộ nhớ và bộ xử lý. Dịch qua tiếng Anh nên có thể mất chi tiết."
+
+msgid "Best"
+msgstr "Tốt nhất"
+
+msgid "Meta's NLLB 1.3B. More correct, but needs about 2 GB of memory and more processor time. Not for commercial use."
+msgstr "NLLB 1.3B của Meta. Đúng hơn nhưng cần khoảng 2 GB bộ nhớ và tốn bộ xử lý hơn. Không dùng cho mục đích thương mại."
+
+msgid "Machine translation makes mistakes that sound right. Do not rely on it for medical, legal or money matters."
+msgstr "Máy dịch có thể sai mà nghe vẫn hợp lý. Đừng dựa vào nó cho việc y tế, pháp lý hay tiền bạc."
+
+msgid "Copy"
+msgstr "Sao chép"
+
+msgid "No sentences yet."
+msgstr "Chưa có câu nào."
+
+msgid "Language"
+msgstr "Ngôn ngữ"
+
+msgid "Like the computer"
+msgstr "Theo máy tính"
+
+msgid "Theme"
+msgstr "Giao diện"
+
+msgid "Dark"
+msgstr "Tối"
+
+msgid "Light theme"
+msgstr "Sáng"
+
+msgid "Start the subtitles when Jimaku opens"
+msgstr "Bật phụ đề khi mở Jimaku"
+
+msgid "Good to know"
+msgstr "Nên biết"
+
+msgid "For a keyboard shortcut, let the computer run this command: {}"
+msgstr "Để dùng phím tắt, hãy cho máy chạy lệnh này: {}"
+
+msgid "Settings file: {}"
+msgstr "Tệp cài đặt: {}"
+
+msgid "Select all"
+msgstr "Chọn tất cả"
+
+msgid "Copy this sentence"
+msgstr "Sao chép câu này"
+
+msgid "Collapse sidebar"
+msgstr "Thu gọn thanh bên"
+
+msgid "Expand sidebar"
+msgstr "Mở rộng thanh bên"
+
+msgid "The computer: videos, calls and games. Your microphone is not used, so you can talk in a meeting. The microphone: people near you."
+msgstr "Máy tính: video, cuộc gọi và trò chơi. Không dùng đến micro, nên bạn vẫn nói chuyện trong cuộc họp bình thường. Micro: người ở gần bạn."
+
+msgid "Every start of the subtitles is a conversation of its own. They stay on this computer until you delete them."
+msgstr "Mỗi lần bật phụ đề là một cuộc hội thoại riêng. Tất cả được giữ trên máy này cho đến khi bạn xóa."
+
+msgid "Copy all"
+msgstr "Sao chép hết"
+
+msgid "Save as {}"
+msgstr "Lưu {}"
+
+msgid "Delete"
+msgstr "Xóa"
+
+msgid "{}, sentences: {}"
+msgstr "{}, số câu: {}"
+
+msgid "While Jimaku listens, and also afterwards, closing this window does not end it. The icon at the top of the screen starts and stops the subtitles, opens the window and quits."
+msgstr "Khi đang nghe, và cả sau khi đã nghe, đóng cửa sổ này không thoát chương trình. Biểu tượng ở đầu màn hình dùng để bật tắt phụ đề, mở lại cửa sổ và thoát."
+
+msgid "Jimaku still listens"
+msgstr "Jimaku vẫn đang nghe"
+
+msgid "Use the icon at the top of the screen to stop it."
+msgstr "Dùng biểu tượng ở đầu màn hình để tắt."
+
+msgid "Start listening"
+msgstr "Bắt đầu nghe"
+
+msgid "Stop listening"
+msgstr "Dừng nghe"
+
+msgid "Open Jimaku"
+msgstr "Mở Jimaku"
+
+msgid "Quit Jimaku"
+msgstr "Thoát Jimaku"
+
+msgid "Delete for good?"
+msgstr "Xóa hẳn?"
+
+msgid "Jimaku is still open"
+msgstr "Jimaku vẫn đang mở"
+
+msgid "Use the icon at the top of the screen to quit."
+msgstr "Dùng biểu tượng ở đầu màn hình để thoát."
+
+msgid "While Jimaku listens, and also afterwards, closing this window does not end it. The icon next to the clock starts and stops the subtitles, opens the window and quits."
+msgstr "Khi đang nghe, và cả sau khi đã nghe, đóng cửa sổ này không thoát chương trình. Biểu tượng cạnh đồng hồ dùng để bật tắt phụ đề, mở lại cửa sổ và thoát."
+
+msgid "Use the icon next to the clock to stop it."
+msgstr "Dùng biểu tượng cạnh đồng hồ để tắt."
+
+msgid "Use the icon next to the clock to quit."
+msgstr "Dùng biểu tượng cạnh đồng hồ để thoát."
+
+msgid "General"
+msgstr "Chung"
+
+msgid "About"
+msgstr "Giới thiệu"
+
+msgid "Updates"
+msgstr "Cập nhật"
+
+msgid "Upgrading…"
+msgstr "Đang nâng cấp…"
+
+msgid "Restart to upgrade"
+msgstr "Nâng cấp và mở lại"
+
+msgid "Check for updates"
+msgstr "Kiểm tra cập nhật"
+
+msgid "Look for a new version once a day"
+msgstr "Tìm phiên bản mới mỗi ngày một lần"
+
+msgid "Asks GitHub, and sends nothing about you or this computer. When there is one, a button appears in the sidebar."
+msgstr "Hỏi GitHub, không gửi thông tin gì về bạn hay máy này. Khi có bản mới, một nút sẽ hiện ở thanh bên."
+
+msgid "Project"
+msgstr "Dự án"
+
+msgid "Author"
+msgstr "Tác giả"
+
+msgid "GitHub profile"
+msgstr "Trang GitHub"
+
+msgid "Source code"
+msgstr "Mã nguồn"
+
+msgid "Open"
+msgstr "Mở"
+
+msgid "What is new"
+msgstr "Có gì mới"
+
+msgid "All versions and their changes"
+msgstr "Tất cả phiên bản và các thay đổi"
+
+msgid "Problems and ideas"
+msgstr "Báo lỗi và góp ý"
+
+msgid "Tell the author what is missing or does not work"
+msgstr "Cho tác giả biết điều gì còn thiếu hoặc chưa chạy đúng"
+
+msgid "License"
+msgstr "Giấy phép"
+
+msgid "PolyForm Noncommercial 1.0.0: free to use, change and share, but not for commercial purposes"
+msgstr "PolyForm Noncommercial 1.0.0: được dùng, sửa và chia sẻ miễn phí, nhưng không dùng cho mục đích thương mại"
+
+msgid "Made with"
+msgstr "Làm bằng"
+
+msgid "Speech recognition: TinyASR. Translation: FuguMT, OPUS-MT and NLLB, run by CTranslate2. Window:"
+msgstr "Nhận dạng giọng nói: TinyASR. Dịch: FuguMT, OPUS-MT và NLLB, chạy bằng CTranslate2. Cửa sổ:"
+
+msgid "The conversation cannot be kept: {}"
+msgstr "Không giữ được cuộc hội thoại: {}"
+
+msgid "Asking GitHub…"
+msgstr "Đang hỏi GitHub…"
+
+msgid "GitHub did not answer. Is there a connection?"
+msgstr "GitHub không trả lời. Máy có kết nối mạng không?"
+
+msgid "Version {} is available."
+msgstr "Đã có phiên bản {}."
+
+msgid "Not checked yet."
+msgstr "Chưa kiểm tra."
+
+msgid "Built from the source code. The newest release is {}."
+msgstr "Tự build từ mã nguồn. Bản phát hành mới nhất là {}."
+
+msgid "This is the newest version."
+msgstr "Đây là phiên bản mới nhất."
+
+msgid "Last checked: less than an hour ago"
+msgstr "Kiểm tra lần cuối: chưa đầy một giờ trước"
+
+msgid "Last checked: {} hours ago"
+msgstr "Kiểm tra lần cuối: {} giờ trước"
+
+msgid "The upgrade did not work: {}"
+msgstr "Nâng cấp không thành công: {}"

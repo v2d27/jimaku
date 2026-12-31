@@ -1,0 +1,94 @@
+# Tries Jimaku on macOS and Windows like a person: clicks, drags, plays speech and takes pictures. Only by hand.
+# Free while this repository is public. In a private one, these computers cost a lot of money.
+name: macOS and Windows
+on:
+  workflow_dispatch:
+    inputs:
+      system:
+        description: Which system
+        type: choice
+        options: [windows-2025, windows-11-arm, macos-15, macos-15-intel]
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.system }}
+  cancel-in-progress: true
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+defaults:
+  run:
+    shell: bash
+jobs:
+  try:
+    name: ${{ inputs.system }}
+    runs-on: ${{ inputs.system }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/cache/restore@v6
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: ${{ inputs.system }}-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+          restore-keys: ${{ inputs.system }}-
+      - name: Build and pack
+        run: tools/package.sh
+      # The dependencies take most of the time.
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: ${{ inputs.system }}-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Jimaku-${{ runner.os }}
+          path: dist/*.zip
+          compression-level: 0
+          if-no-files-found: error
+      - name: Unit tests, and the download of the models
+        run: |
+          export XDG_DATA_HOME="$RUNNER_TEMP/data"
+          cargo test --release --locked
+          cargo test --release --locked downloads_the_light -- --ignored
+      - name: Subtitles from a sound file
+        run: |
+          [[ "$RUNNER_OS" == Windows ]] || brew install --quiet cliclick
+          export XDG_DATA_HOME="$RUNNER_TEMP/data" OUT="$PWD/out/file"
+          tools/try/run.sh "$(ls "$PWD"/dist/Jimaku/jimaku.exe "$PWD"/dist/Jimaku.app/Contents/MacOS/jimaku 2> /dev/null)"
+      # The Windows computers have no sound card, and on the Macs nobody can answer the question whether Jimaku may listen.
+      - uses: LABSN/sound-ci-helpers@55846af113d30a2e6aa99be178b41a59ea92c759
+        if: always() && runner.os == 'Windows'
+        continue-on-error: true
+      - if: always() && runner.os == 'macOS'
+        continue-on-error: true
+        run: |
+          for db in "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "/Library/Application Support/com.apple.TCC/TCC.db"; do
+            for who in io.github.v2d27.jimaku:0 "$(ps -axo comm= | grep -m1 hosted-compute-agent):1" /bin/bash:1 "$PWD/dist/Jimaku.app/Contents/MacOS/jimaku:1"; do
+              for what in kTCCServiceAudioCapture kTCCServiceMicrophone; do
+                sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier) VALUES ('$what', '${who%:*}', ${who##*:}, 2, 3, 1, 'UNUSED');"
+              done
+            done
+          done
+          system_profiler SPAudioDataType
+      - name: Subtitles from what the computer plays
+        if: always()
+        continue-on-error: true
+        run: |
+          export XDG_DATA_HOME="$RUNNER_TEMP/data" OUT="$PWD/out/real"
+          tools/try/run.sh "$(ls "$PWD"/dist/Jimaku/jimaku.exe "$PWD"/dist/Jimaku.app/Contents/MacOS/jimaku 2> /dev/null)" real
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ runner.os }}
+          path: out
+          if-no-files-found: ignore

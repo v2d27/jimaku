@@ -1,0 +1,108 @@
+import { ScrollView, Slider } from "std-widgets.slint";
+import { Theme, Body, Hint, Title, Press, Toggle, Choice } from "theme.slint";
+
+export component Page inherits Rectangle {
+    in property <string> heading;
+    in property <string> intro;
+    in property <color> intro-color: Theme.soft;
+    VerticalLayout {
+        ScrollView {
+            VerticalLayout {
+                padding: 28px; padding-top: 22px; spacing: 24px; alignment: start;
+                VerticalLayout {
+                    spacing: 4px;
+                    Title { text: root.heading; }
+                    if root.intro != "": Hint { text: root.intro; color: root.intro-color; font-size: 14px; }
+                }
+                @children
+            }
+        }
+    }
+}
+
+export component SlideRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> help;
+    in property <float> value;
+    in property <float> minimum: 0;
+    in property <float> maximum: 100;
+    in property <float> step: 5;
+    pure callback describe(float) -> string;
+    callback commit(float) -> float;
+    property <float> live: value;
+    changed value => { live = value; }
+    spacing: 18px;
+    VerticalLayout {
+        width: 260px; alignment: center;
+        Body { text: root.label; font-weight: 500; }
+        Hint { text: root.help; }
+    }
+    VerticalLayout {
+        alignment: center; horizontal-stretch: 1;
+        Slider {
+            minimum: root.minimum; maximum: root.maximum; step: root.step;
+            value <=> root.live;
+            accessible-label: root.label;
+            released(v) => { root.live = root.commit(round(v)); }
+        }
+    }
+    Body { text: root.describe(root.live); width: 150px; }
+}
+
+export component SwitchRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> help;
+    in property <bool> checked;
+    callback toggled(bool);
+    spacing: 16px;
+    VerticalLayout {
+        horizontal-stretch: 1; alignment: center; spacing: 2px;
+        Body { text: root.label; font-weight: 500; }
+        if root.help != "": Hint { text: root.help; }
+    }
+    VerticalLayout { alignment: center; Toggle { checked: root.checked; label: root.label; toggled(v) => { root.toggled(v); } } }
+}
+
+export component ChoiceRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> help;
+    in property <[string]> options;
+    in property <int> current;
+    callback chosen(int);
+    spacing: 16px;
+    VerticalLayout {
+        horizontal-stretch: 1; alignment: center; spacing: 2px;
+        Body { text: root.label; font-weight: 500; }
+        if root.help != "": Hint { text: root.help; }
+    }
+    VerticalLayout { alignment: center; Choice { options: root.options; current: root.current; chosen(i) => { root.chosen(i); } } }
+}
+
+// Colours to pick from.
+export component ColorRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> help;
+    in property <[color]> colors;
+    in property <color> current;
+    callback chosen(color);
+    spacing: 16px;
+    VerticalLayout {
+        horizontal-stretch: 1; alignment: center; spacing: 2px;
+        Body { text: root.label; font-weight: 500; }
+        if root.help != "": Hint { text: root.help; }
+    }
+    VerticalLayout { alignment: center; HorizontalLayout {
+        spacing: 8px;
+        for c[i] in root.colors: Rectangle {
+            width: 28px; height: 28px; border-radius: 14px;
+            border-width: c == root.current ? 2px : 0px; border-color: Theme.accent;
+            Rectangle { width: 20px; height: 20px; border-radius: 10px; background: c; border-width: 1px; border-color: Theme.edge; }
+            press := Press { radius: 14px; clicked => { root.chosen(c); } }
+            accessible-role: button;
+            accessible-label: root.label + " " + (i + 1);
+            accessible-checkable: true;
+            accessible-checked: c == root.current;
+            accessible-action-default => { root.chosen(c); }
+        }
+    } }
+}

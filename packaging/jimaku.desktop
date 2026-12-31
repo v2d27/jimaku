@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Jimaku
+Comment=Live Vietnamese subtitles for Japanese, English, Korean and Chinese speech
+Comment[vi]=Phụ đề tiếng Việt trực tiếp cho lời nói tiếng Nhật, Anh, Hàn, Trung
+Exec=sh -c "exec \\"\\$HOME/.local/bin/jimaku\\" open"
+Icon=jimaku
+Categories=AudioVideo;
+Keywords=subtitles;translate;japanese;english;korean;chinese;vietnamese;phụ đề;dịch;
+StartupWMClass=jimaku

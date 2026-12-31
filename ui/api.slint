@@ -1,0 +1,56 @@
+export struct LineView {
+    time: string,
+    original: string,
+    vietnamese: string,
+    // Of the original text.
+    font: string,
+    done: bool,
+}
+
+export struct TalkView {
+    started: string,
+    about: string,
+    open: bool,
+}
+
+// One sentence on the screen.
+export struct ScreenLine {
+    original: string,
+    vietnamese: string,
+    // On its way out.
+    leaving: bool,
+}
+
+export struct LookView {
+    size: length,
+    color: color,
+    weight: int,
+    outline: bool,
+    font: string,
+    original: bool,
+    original-font: string,
+    original-size: length,
+    original-color: color,
+    background: color,
+}
+
+// What the window asks for.
+export global Api {
+    callback toggle();
+    callback page(int);
+    // Name of the setting as in the settings file.
+    callback set(string, int);
+    callback set-color(string, color);
+    callback set-font(int);
+    callback download(int);
+    callback stop-download();
+    // srt or md
+    callback save-transcript(string);
+    // Position in the list.
+    callback open-talk(int);
+    callback remove-talk();
+    callback upgrade();
+    callback look-for-update();
+    // Number of the page, see `LINKS`.
+    callback open-link(int);
+}

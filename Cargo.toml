@@ -1,0 +1,93 @@
+[package]
+name = "jimaku"
+version = "0.1.0"
+edition = "2024"
+description = "Live Vietnamese subtitles for Japanese, English, Korean and Chinese speech, on your own computer"
+license-file = "LICENSE"
+publish = false
+
+[dependencies]
+slint = { version = "~1.19.1", default-features = false, features = ["std", "compat-1-2", "renderer-software", "software-renderer-systemfonts", "unstable-winit-030"] }
+# Newer than the one on crates.io, see CHANGED.md there.
+tinyasr = { path = "vendor/tinyasr" }
+# CTranslate2, built from source: needs cmake and a C++ compiler, see tools/setup.sh.
+ct2rs = { version = "0.12", default-features = false, features = ["sentencepiece"] }
+sentencepiece = { version = "0.14", default-features = false, features = ["static"] }
+# The error type of ct2rs.
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+flate2 = "1"
+sha2 = "0.11"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+slint = { version = "~1.19.1", default-features = false, features = ["backend-winit-x11"] }
+# The icon at the top of the screen.
+ksni = { version = "0.4", default-features = false, features = ["tokio", "blocking"] }
+# Which part of the subtitles takes the mouse. The same version as in winit.
+x11rb = { version = "0.13", default-features = false, features = ["xfixes", "shape"] }
+libc = "0.2"
+# Only to turn on run-time loading of libfontconfig (no pkg-config or -dev package needed to build).
+fontique = { version = "0.12", default-features = false, features = ["fontconfig-dlopen"] }
+
+[target.'cfg(all(target_os = "linux", target_arch = "x86_64"))'.dependencies]
+ct2rs = { version = "0.12", default-features = false, features = ["dnnl"] }
+
+# On ARM, oneDNN has no quick way to multiply small numbers. Ruy has.
+[target.'cfg(all(target_os = "linux", target_arch = "aarch64"))'.dependencies]
+ct2rs = { version = "0.12", default-features = false, features = ["ruy"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+slint = { version = "~1.19.1", default-features = false, features = ["backend-winit"] }
+tray-icon = { version = "0.29", default-features = false }
+cpal = "0.18"
+# The list of fonts. The same version as in Slint.
+fontique = "0.12"
+
+[target.'cfg(windows)'.dependencies]
+interprocess = "2"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_System_Com", "Win32_System_Console", "Win32_System_SystemInformation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[target.'cfg(all(windows, target_arch = "x86_64"))'.dependencies]
+ct2rs = { version = "0.12", default-features = false, features = ["dnnl", "openmp-runtime-comp"] }
+
+[target.'cfg(all(windows, target_arch = "aarch64"))'.dependencies]
+ct2rs = { version = "0.12", default-features = false, features = ["ruy", "openmp-runtime-comp"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-app-kit = "0.3"
+
+[target.'cfg(all(target_os = "macos", target_arch = "aarch64"))'.dependencies]
+ct2rs = { version = "0.12", default-features = false, features = ["accelerate", "ruy"] }
+
+[target.'cfg(all(target_os = "macos", target_arch = "x86_64"))'.dependencies]
+ct2rs = { version = "0.12", default-features = false, features = ["dnnl"] }
+
+[build-dependencies]
+slint-build = "1.19"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[patch.crates-io]
+# For transparent subtitles on macOS and Windows, see CHANGED.md there.
+softbuffer = { path = "vendor/softbuffer" }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true
+panic = "abort"
+
+# Speech recognition is nearly all of the work.
+[profile.release.package.tinyasr]
+opt-level = 3
+
+[profile.dev]
+debug = false
+
+[profile.dev.package.tinyasr]
+opt-level = 3

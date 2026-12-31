@@ -1,0 +1,124 @@
+import { ScreenLine, LookView } from "api.slint";
+
+// Text with a dark edge, readable on every picture. Drawn several times, because the renderer has no outlines.
+component Letters inherits Rectangle {
+    in property <string> text;
+    in property <LookView> look;
+    in property <length> size;
+    in property <color> ink;
+    in property <string> font;
+    out property <length> wide: main.preferred-width;
+    property <length> edge: max(1px, root.size / 18);
+    height: main.preferred-height;
+    if root.look.outline: Rectangle {
+        for o in [{ x: -1, y: -1 }, { x: 0, y: -1 }, { x: 1, y: -1 }, { x: -1, y: 0 }, { x: 1, y: 0 }, { x: -1, y: 1 }, { x: 0, y: 1 }, { x: 1, y: 1 }]: Text {
+            x: o.x * root.edge; y: o.y * root.edge; width: parent.width; height: parent.height;
+            text: root.text; font-size: root.size; font-weight: root.look.weight; font-family: root.font; color: black;
+            wrap: word-wrap; horizontal-alignment: center;
+        }
+    }
+    main := Text {
+        width: parent.width;
+        text: root.text; font-size: root.size; font-weight: root.look.weight; font-family: root.font; color: root.ink;
+        wrap: word-wrap; horizontal-alignment: center;
+    }
+}
+
+// Text that fades over into the next one. Two places take turns: one shows the text, the other one the text before.
+component Changing inherits Rectangle {
+    in property <string> text;
+    in property <LookView> look;
+    in property <length> size;
+    in property <color> ink;
+    in property <string> font: root.look.font;
+    property <bool> second;
+    property <string> a;
+    property <string> b;
+    out property <length> wide: root.text == "" ? 0px : second ? other.wide : one.wide;
+    out property <length> tall: root.text == "" ? 0px : second ? other.height : one.height;
+    init => { root.a = root.text; }
+    changed text => {
+        if (root.second) { root.a = root.text; } else { root.b = root.text; }
+        root.second = !root.second;
+    }
+    one := Letters {
+        y: 0; width: parent.width; text: root.a; look: root.look; size: root.size; ink: root.ink; font: root.font;
+        visible: self.opacity > 0; opacity: root.second ? 0 : 1;
+        animate opacity { duration: 140ms; }
+    }
+    other := Letters {
+        y: 0; width: parent.width; text: root.b; look: root.look; size: root.size; ink: root.ink; font: root.font;
+        visible: self.opacity > 0; opacity: root.second ? 1 : 0;
+        animate opacity { duration: 140ms; }
+    }
+}
+
+// Takes its place slowly, which pushes the older sentences away, and gives it back in the same way.
+component Sentence inherits Rectangle {
+    in property <ScreenLine> line;
+    in property <LookView> look;
+    property <length> side: 18px;
+    property <length> gap: 4px;
+    property <bool> here;
+    // How much of the place is taken: 0 to 1.
+    property <float> share: root.here && !root.line.leaving ? 1 : 0;
+    property <length> tall: 12px + original.tall + vietnamese.tall;
+    animate share { duration: 220ms; easing: ease-out; }
+    animate tall { duration: 160ms; easing: ease-out; }
+    height: (root.tall + root.gap) * root.share;
+    opacity: root.share;
+    // An animation needs a first picture to start from.
+    Timer { interval: 1ms; running: !root.here; triggered => { root.here = true; } }
+    Rectangle {
+        // Leaves upwards.
+        y: root.line.leaving ? root.height - self.height : root.gap;
+        height: root.tall;
+        Rectangle {
+            width: min(root.width, max(original.wide, vietnamese.wide) + 2 * root.side);
+            animate width { duration: 160ms; easing: ease-out; }
+            border-radius: 8px;
+            background: root.look.background;
+        }
+        original := Changing {
+            x: root.side; y: 6px; width: root.width - 2 * root.side; height: self.tall;
+            text: root.look.original ? root.line.original : ""; look: root.look; size: root.look.original-size; ink: root.look.original-color;
+            font: root.look.original-font;
+        }
+        vietnamese := Changing {
+            x: root.side; y: 6px + original.tall; width: root.width - 2 * root.side; height: self.tall;
+            text: root.line.vietnamese; look: root.look; size: root.look.size; ink: root.look.color;
+        }
+    }
+}
+
+// The subtitles, over everything else on the screen. The window keeps its size while they move inside: a window that
+// changes its size flickers.
+export component Overlay inherits Window {
+    title: "Jimaku subtitles";
+    no-frame: true;
+    always-on-top: true;
+    background: transparent;
+    in property <[ScreenLine]> lines;
+    in property <LookView> look;
+    in property <length> wide: 800px;
+    // The subtitles are at the upper edge of the window, not at the lower one.
+    in property <bool> top;
+    out property <length> needed: all.preferred-height;
+    // The mouse moves the subtitles.
+    callback taken();
+    callback dragged();
+    callback dropped();
+    all := VerticalLayout {
+        width: root.wide; height: 100%;
+        alignment: root.top ? start : end;
+        for l in root.lines: Sentence { line: l; look: root.look; }
+    }
+    TouchArea {
+        mouse-cursor: move;
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) { root.taken(); }
+            if (e.kind == PointerEventKind.move && self.pressed) { root.dragged(); }
+            if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) { root.dropped(); }
+        }
+    }
+}
