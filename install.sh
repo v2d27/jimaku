@@ -143,8 +143,11 @@ main() {
     arm64 | aarch64) cpu=arm64 ;;
     *) fail "there is no package for this processor: $(uname -m)" ;;
   esac
-  # A shell for Intel on an Apple chip says x86_64.
-  [[ "$system" != Darwin || "$(sysctl -n hw.optional.arm64 2> /dev/null)" != 1 ]] || cpu=arm64
+  if [[ "$system" == Darwin ]]; then
+    # Not "uname": a shell for Intel on an Apple chip says x86_64.
+    [[ "$(sysctl -n hw.optional.arm64 2> /dev/null)" == 1 ]] || fail "Jimaku needs a Mac with an Apple chip, not Intel"
+    cpu=arm64
+  fi
   [[ "$system" != Linux ]] || need install python3 pw-record curl
 
   # Empty when the script comes from a pipe.

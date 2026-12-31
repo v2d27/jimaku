@@ -26,11 +26,11 @@ curl -fsSL https://github.com/v2d27/jimaku/releases/latest/download/install.sh |
 & ([scriptblock]::Create((irm https://github.com/v2d27/jimaku/releases/latest/download/install.ps1))) remove
 ```
 
-**By hand:** every [release](https://github.com/v2d27/jimaku/releases) has six packages, for Ubuntu, macOS and Windows on
-x64 (Intel and AMD) and arm64 (Apple chips, Snapdragon), and their checksums in `SHA256SUMS`. A browser marks
-what it downloads, so macOS and Windows warn before the first start, because the program is not signed with a paid
-certificate: on macOS go to **System Settings > Privacy & Security > Open Anyway**, on Windows press **More info > Run
-anyway**. With the one command there is usually no such warning.
+**By hand:** every [release](https://github.com/v2d27/jimaku/releases) has five packages: Ubuntu and Windows for x64
+(Intel and AMD) and arm64, macOS for arm64 (Apple chips), and their checksums in `SHA256SUMS`. A browser marks what it
+downloads, so macOS and Windows warn before the first start, because the program is not signed with a paid certificate:
+on macOS go to **System Settings > Privacy & Security > Open Anyway**, on Windows press **More info > Run anyway**. With
+the one command there is usually no such warning.
 
 ## How it works
 
@@ -124,7 +124,7 @@ Jimaku works in the same way there, with these differences:
 
 | | macOS | Windows |
 |---|---|---|
-| Needs | macOS 14.6 or newer, Apple chip or Intel | 64-bit, Windows 10 or 11 |
+| Needs | A Mac with an Apple chip, macOS 14.6 or newer. Not made for Intel Macs | 64-bit, Windows 10 or 11 |
 | Icon | In the bar at the top. No symbol in the Dock | Beside the clock, maybe behind the arrow |
 | Permission | Asks once whether Jimaku may record the sound of the computer, or the microphone. A new version asks again | None for the sound of the computer |
 
@@ -211,7 +211,7 @@ goes into `.tools` of this folder. The translation engine takes most of the firs
 | `tools/make-screenshots.sh` | Takes the pictures of the README again |
 
 `tools/package.sh` makes the package for the computer it runs on. `tools/release.sh` publishes the current commit: GitHub
-builds and tests all six packages and creates the release (`.github/workflows/release.yml`). **macOS and Windows** on the
+builds and tests all five packages and creates the release (`.github/workflows/release.yml`). **macOS and Windows** on the
 Actions page starts the program there like a person would, plays speech, moves the subtitles with the mouse and keeps the
 pictures (`tools/try`).
 
