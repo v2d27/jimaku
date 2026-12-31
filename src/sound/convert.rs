@@ -185,8 +185,8 @@ mod tests {
             r.read_exact(&mut buf).unwrap();
         }
         assert!(buf.iter().all(|b| *b == 0));
-        // 10 x 32 ms, as long as real silence.
-        assert!((250..600).contains(&start.elapsed().as_millis()), "{:?}", start.elapsed());
+        // 10 x 32 ms, never shorter than real silence. The computers of GitHub are sometimes late.
+        assert!((250..3000).contains(&start.elapsed().as_millis()), "{:?}", start.elapsed());
         waiting.end("unplugged".into());
         assert_eq!(r.read(&mut buf).unwrap_err().to_string(), "unplugged");
         stop.store(true, Ordering::Relaxed);
