@@ -56,7 +56,7 @@ Slint, window in English and Vietnamese, public at https://github.com/v2d27/jima
 - The small models lose sentences when they get several at once, and turn yen into dollars: see `split` and `keep_currency`.
 - `src/system`, `src/tray` and `src/sound` have the differences between the systems. `vendor/softbuffer` is changed for
   transparent subtitles on macOS and Windows.
-- `ci.yml` tests every change on Ubuntu. `release.yml` builds the packages: for a tag of `tools/release.sh`, and on main
+- `ci.yml` tests every change on Ubuntu. Changes of only `.md` files start no workflow. `release.yml` builds the packages: for a tag of `tools/release.sh`, and on main
   only when the libraries change, which also fills the cache for the next release. Keep both quick: the translation
   engine takes ten minutes, so it has to come out of the cache.
 - A release is for Ubuntu on x64 and arm64, macOS on arm64 and Windows on x64. The owner does not want Intel Macs and

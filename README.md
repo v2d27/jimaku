@@ -31,15 +31,21 @@ Japanese, English, Korean and Chinese speech, translated on your own computer.
 
 ## Install
 
+| System | Version | Intel or AMD (x64) | ARM (arm64) |
+|---|---|:---:|:---:|
+| **Ubuntu** with GNOME | 24.04 or newer | ✅ | ✅ |
+| **macOS** | 14.6 or newer | ❌ | ✅ Apple chips |
+| **Windows** | 10 or 11 | ✅ | ❌ |
+
 One command, without administrator rights. It chooses the right package for your computer and checks it.
 
-**Ubuntu** 24.04 or newer with GNOME, and **macOS** 14.6 or newer on a Mac with an Apple chip, in the terminal:
+**Ubuntu** and **macOS**, in the terminal:
 
 ```bash
 curl -fsSL https://github.com/v2d27/jimaku/releases/latest/download/install.sh | bash
 ```
 
-**Windows** 10 or 11 with an Intel or AMD processor, in PowerShell:
+**Windows**, in PowerShell:
 
 ```powershell
 irm https://github.com/v2d27/jimaku/releases/latest/download/install.ps1 | iex
