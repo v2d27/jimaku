@@ -10,9 +10,10 @@ Japanese, English, Korean and Chinese speech, translated on your own computer.
 [![Release](https://img.shields.io/github/v/release/v2d27/jimaku?label=release&color=336799)](https://github.com/v2d27/jimaku/releases/latest)
 [![CI](https://github.com/v2d27/jimaku/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/v2d27/jimaku/actions/workflows/ci.yml)
 [![Ubuntu, macOS, Windows](https://img.shields.io/badge/for-Ubuntu%20%7C%20macOS%20%7C%20Windows-336799)](#install)
+[![Runs on the CPU, no GPU needed](https://img.shields.io/badge/runs%20on-CPU%20only-336799)](#runs-on-the-cpu-only)
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-336799)](LICENSE)
 
-[Install](#install) · [Use](#use) · [Screenshots](#screenshots) · [Cost](#processor-and-memory) · [Reference](docs/reference.md)
+[Install](#install) · [Use](#use) · [Screenshots](#screenshots) · [CPU and memory](#runs-on-the-cpu-only) · [Reference](docs/reference.md)
 
 ![Vietnamese subtitles over the desktop](docs/images/desktop.png)
 
@@ -26,7 +27,7 @@ Japanese, English, Korean and Chinese speech, translated on your own computer.
 - **Out of the way:** subtitles stay above other windows, also in fullscreen, and the mouse goes through them.
 - **Nothing gets lost:** every conversation is kept on your computer until you delete it. Copy it, or save it as Markdown
   or as a subtitle file (SRT).
-- **Light:** runs on the processor, without a graphics card. Memory does not grow, also after many hours.
+- **CPU only:** no graphics card needed, see [why](#runs-on-the-cpu-only). Memory does not grow, also after many hours.
 - **Your style:** place, size, font and colours of the subtitles, a dark and a light window, in English and Vietnamese.
 
 ## Install
@@ -106,11 +107,18 @@ The pictures show sample sentences, translated with **Best**.
 > Machine translation makes mistakes that sound right, Light more often than Best. Do not rely on it for medical, legal or
 > money matters.
 
-## Processor and memory
+## Runs on the CPU only
+
+Speech recognition, translation and the window all run on the **CPU**. Jimaku never uses the **GPU**, also when there is one:
+
+- **Works on ordinary computers**, also on laptops without a graphics card.
+- **Nothing to set up:** no graphics driver, no CUDA.
+- **The GPU stays free** for your game, video or call.
+- **Small:** the program is a download of about 10 MB, without the big libraries for GPUs.
 
 While somebody speaks Japanese without a break, on an Intel i5-10400. 100% is one of its 12 threads:
 
-| | Processor | Memory |
+| | CPU | Memory |
 |---|---|---|
 | Light, new text at pauses | 35% | 285 MB |
 | Light, normal | 66% | 295 MB |
