@@ -1,33 +1,39 @@
+<div align="center">
+
+<img src="ui/icon.svg" width="88" alt="Icon of Jimaku">
+
 # Jimaku
 
-Live Vietnamese subtitles for Japanese, English, Korean and Chinese speech: videos, calls and games on your computer, or
-people near your microphone. Everything runs on your own processor, no sound and no text is sent anywhere. For Ubuntu, macOS and
-Windows, in English and Vietnamese.
+**Live Vietnamese subtitles for everything your computer plays.**<br>
+Japanese, English, Korean and Chinese speech, translated on your own computer.
+
+[![Release](https://img.shields.io/github/v/release/v2d27/jimaku?label=release&color=336799)](https://github.com/v2d27/jimaku/releases/latest)
+[![Tests](https://github.com/v2d27/jimaku/actions/workflows/release.yml/badge.svg?branch=main&event=push)](https://github.com/v2d27/jimaku/actions/workflows/release.yml)
+[![Ubuntu, macOS, Windows](https://img.shields.io/badge/for-Ubuntu%20%7C%20macOS%20%7C%20Windows-336799)](#install)
+[![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-336799)](LICENSE)
+
+[Install](#install) · [Use](#use) · [Screenshots](#screenshots) · [Cost](#processor-and-memory) · [Reference](docs/reference.md)
 
 ![Vietnamese subtitles over the desktop](docs/images/desktop.png)
 
-| Dark | Light |
-|---|---|
-| ![Subtitles, dark](docs/images/subtitles-dark.png) | ![Subtitles, light](docs/images/subtitles-light.png) |
-| ![Appearance, dark](docs/images/appearance-dark.png) | ![Appearance, light](docs/images/appearance-light.png) |
-| ![Translation, dark](docs/images/translation-dark.png) | ![Translation, light](docs/images/translation-light.png) |
-| ![Transcript, dark](docs/images/transcript-dark.png) | ![Transcript, light](docs/images/transcript-light.png) |
-| ![Settings, dark](docs/images/settings-dark.png) | ![Settings, light](docs/images/settings-light.png) |
-| ![About, dark](docs/images/about-dark.png) | ![About, light](docs/images/about-light.png) |
+</div>
 
-The pictures show sample sentences, translated with **Best**.
+## Features
+
+- **Works with everything:** videos, calls and games on your computer, or people near your microphone.
+- **Private:** no sound and no text leaves your computer. No account, no cloud.
+- **Made for meetings:** your microphone and speakers are not touched, so you can talk while Jimaku listens to the others.
+- **Out of the way:** subtitles stay above other windows, also in fullscreen, and the mouse goes through them.
+- **Nothing gets lost:** every conversation is kept on your computer until you delete it. Copy it, or save it as Markdown
+  or as a subtitle file (SRT).
+- **Light:** runs on the processor, without a graphics card. Memory does not grow, also after many hours.
+- **Your style:** place, size, font and colours of the subtitles, a dark and a light window, in English and Vietnamese.
 
 ## Install
 
-One command. No administrator and no password needed. Run the same command again for a newer version.
+One command, without administrator rights. It chooses the right package for your computer and checks it.
 
-**Ubuntu** 24.04 or newer (GNOME), in the terminal:
-
-```bash
-curl -fsSL https://github.com/v2d27/jimaku/releases/latest/download/install.sh | bash
-```
-
-**macOS** 14.6 or newer, in the terminal:
+**Ubuntu** 24.04 or newer with GNOME, and **macOS** 14.6 or newer on a Mac with an Apple chip, in the terminal:
 
 ```bash
 curl -fsSL https://github.com/v2d27/jimaku/releases/latest/download/install.sh | bash
@@ -39,11 +45,15 @@ curl -fsSL https://github.com/v2d27/jimaku/releases/latest/download/install.sh |
 irm https://github.com/v2d27/jimaku/releases/latest/download/install.ps1 | iex
 ```
 
-It chooses the right package by itself, for Intel/AMD (x64) or ARM processors, and checks it. When there is a new version,
-**Restart to upgrade** appears in the sidebar.
+**Upgrade:** when there is a new version, press **Restart to upgrade** in the sidebar.
 
-To uninstall on Ubuntu or macOS, put `-s remove` at the end. For Windows and for downloads by hand, see the
-[reference](docs/reference.md#install-upgrade-and-remove).
+**Uninstall** on Ubuntu and macOS:
+
+```bash
+curl -fsSL https://github.com/v2d27/jimaku/releases/latest/download/install.sh | bash -s remove
+```
+
+For Windows, and for downloads by hand, see the [reference](docs/reference.md#install-upgrade-and-remove).
 
 ## Use
 
@@ -52,26 +62,47 @@ To uninstall on Ubuntu or macOS, put `-s remove` at the end. For Windows and for
    language.
 3. Press **Start** and play something.
 
-Subtitles stay above other windows, also in fullscreen, and the mouse goes through them. When you close the window, Jimaku
-goes on with its icon at the top of the screen, on Windows beside the clock:
+When you close the window, Jimaku goes on with its icon at the top of the screen, on Windows beside the clock:
 
-- **Left click** starts and stops the subtitles (on Ubuntu after you have logged out and in once). A green dot means it
-  listens.
-- **Right click** opens the menu: start, stop, language spoken, open the window, quit.
+- **Left click** starts and stops the subtitles. On Ubuntu, log out and in once after the installation for this.
+- **Right click** opens the menu.
+- A **green dot** means that it listens.
 
-Your microphone and speakers are not touched, so you can talk in a meeting while Jimaku listens to the others.
+## Screenshots
 
-| Page | For |
+The pictures show sample sentences, translated with **Best**.
+
+| Subtitles | Appearance |
 |---|---|
-| **Subtitles** | Language spoken, start and stop, computer or microphone, how often new text appears |
-| **Appearance** | Place, width, text size, colours, font, background, original text. Drag the example with the mouse to put it anywhere |
-| **Translation** | **Light** is quick and small, **Best** is more correct and needs 1.6 GB of memory |
-| **Transcript** | Every start is a conversation of its own. They are still there after a restart, only on this computer, until you delete them. Mark and copy any text, or save it as Markdown or as a subtitle file |
-| **Settings** | Language, theme, start by itself, new versions |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/subtitles-dark.png"><img src="docs/images/subtitles-light.png" width="420" alt="Page Subtitles"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/appearance-dark.png"><img src="docs/images/appearance-light.png" width="420" alt="Page Appearance"></picture> |
+| Language spoken, start and stop, computer or microphone | Drag the example to put the subtitles anywhere |
 
-## Cost
+| Translation | Transcript |
+|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/translation-dark.png"><img src="docs/images/translation-light.png" width="420" alt="Page Translation"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/transcript-dark.png"><img src="docs/images/transcript-light.png" width="420" alt="Page Transcript"></picture> |
+| Quick and small, or more correct | Every start is a conversation of its own |
 
-While somebody speaks without a break, on an Intel i5-10400 (100% is one of its 12 threads):
+| Settings | About |
+|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png"><img src="docs/images/settings-light.png" width="420" alt="Page Settings"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/about-dark.png"><img src="docs/images/about-light.png" width="420" alt="Page About"></picture> |
+| Language, theme, start by itself | Version, upgrades and links |
+
+## Light or Best
+
+| | Light | Best |
+|---|---|---|
+| Translation | Quick, with more mistakes | More correct |
+| Finished sentence after | 1 to 2.5 seconds | 2 to 5 seconds |
+| Memory | about 290 MB | 1.6 GB |
+| Download | 181 MB for Japanese | 1.4 GB more |
+
+> [!IMPORTANT]
+> Machine translation makes mistakes that sound right, Light more often than Best. Do not rely on it for medical, legal or
+> money matters.
+
+## Processor and memory
+
+While somebody speaks Japanese without a break, on an Intel i5-10400. 100% is one of its 12 threads:
 
 | | Processor | Memory |
 |---|---|---|
@@ -82,20 +113,18 @@ While somebody speaks without a break, on an Intel i5-10400 (100% is one of its 
 | Nothing is playing | 0.2% | as above |
 | Stopped | 0% | 30 to 55 MB |
 
-This is for Japanese. Chinese and Korean need about the same, English about a quarter less.
+Chinese and Korean need about the same, English about a quarter less.
 
-Memory does not grow: it was the same after six hours of speech, played ten times as fast.
+## Help and ideas
 
-Words appear while the person speaks. The finished sentence is there 1 to 2.5 seconds after its end with Light, 2 to 5
-seconds with Best.
-
-Machine translation makes mistakes that sound right, Light more often than Best. Do not rely on it for medical, legal or
-money matters.
-
-More: [all settings, commands and how it works](docs/reference.md)
+Something is missing or does not work? [Open an issue](https://github.com/v2d27/jimaku/issues). All settings, commands and
+how it works are in the [reference](docs/reference.md), also how to [build and test](docs/reference.md#build-and-test) it.
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE): you may use, change and share Jimaku for free, but not for commercial purposes.
-The libraries in it have their own licences, `THIRD-PARTY.txt` in every package lists them. The models for the
-translation are downloaded separately and have [their own](docs/reference.md#translation) too.
+[PolyForm Noncommercial 1.0.0](LICENSE): use, change and share Jimaku for free, but not for commercial purposes.
+
+Speech recognition by [TinyASR](https://github.com/dkaraush/tinyasr), translation with
+[CTranslate2](https://github.com/OpenNMT/CTranslate2), window with [Slint](https://slint.dev). Their licences are in
+`THIRD-PARTY.txt` in every package. The models are downloaded separately and have
+[their own licences](docs/reference.md#translation).
