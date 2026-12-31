@@ -26,15 +26,6 @@ use winit::platform::windows::WindowAttributesExtWindows;
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::{Window, WindowAttributes};
 
-/// The translation engine asks its library `cpuinfo` about the processor. That one does not know Windows on ARM and leaves
-/// this list of abilities out, so the program could not be put together. All zero: nothing special. It is never written,
-/// and only read after a start of the library, which always fails there.
-#[cfg(target_arch = "aarch64")]
-#[unsafe(no_mangle)]
-#[used]
-#[allow(non_upper_case_globals)]
-static cpuinfo_isa: [u8; 256] = [0; 256];
-
 pub const WINDOW_FONT: &str = "Segoe UI";
 pub const VIETNAMESE_FONT: &str = "Segoe UI";
 

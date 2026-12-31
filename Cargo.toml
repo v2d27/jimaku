@@ -47,12 +47,8 @@ fontique = "0.12"
 [target.'cfg(windows)'.dependencies]
 interprocess = "2"
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_System_Com", "Win32_System_Console", "Win32_System_SystemInformation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
-
-[target.'cfg(all(windows, target_arch = "x86_64"))'.dependencies]
+# Only for x64.
 ct2rs = { version = "0.12", default-features = false, features = ["dnnl", "openmp-runtime-comp"] }
-
-[target.'cfg(all(windows, target_arch = "aarch64"))'.dependencies]
-ct2rs = { version = "0.12", default-features = false, features = ["ruy", "openmp-runtime-comp"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 libc = "0.2"

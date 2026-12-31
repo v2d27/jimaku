@@ -59,9 +59,10 @@ Slint, window in English and Vietnamese, public at https://github.com/v2d27/jima
 - `ci.yml` tests every change on Ubuntu. `release.yml` builds the packages: for a tag of `tools/release.sh`, and on main
   only when the libraries change, which also fills the cache for the next release. Keep both quick: the translation
   engine takes ten minutes, so it has to come out of the cache.
-- A release is for Ubuntu and Windows on x64 and arm64, and macOS only on arm64 (the owner does not want Intel Macs). Versions are the time of the release: `YYYYMMdd-HHmm`. This is free only while the
-  repository is public. In a private one, macOS and Windows cost a lot of money: do not start them there without asking.
-  Changes are checked on Linux first.
+- A release is for Ubuntu on x64 and arm64, macOS on arm64 and Windows on x64. The owner does not want Intel Macs and
+  Windows on ARM (the engine built for it needs a minute for a sentence). Versions are the time of the release:
+  `YYYYMMdd-HHmm`. This is free only while the repository is public. In a private one, macOS and Windows cost a lot of
+  money: do not start them there without asking. Changes are checked on Linux first.
 - On Ubuntu, subtitles need X11 (XWayland): a Wayland window cannot place itself or stay on top.
 - `src/overlay.rs` keeps a row per sentence, so that it can move; `ui/overlay.slint` has the movements.
 - The program ends with `system::end`, because tidying up the translation engine in the middle of a sentence crashes it.

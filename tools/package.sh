@@ -41,8 +41,7 @@ case "$(uname -s)" in
     mkdir -p dist/Jimaku
     cp target/release/jimaku.exe LICENSE dist/THIRD-PARTY.txt dist/Jimaku/
     # The translation engine needs this file of Microsoft for its threads, and not every computer has it.
-    # The folder is called OpenMP for x64 and OPENMP for arm64.
-    redist="$(ls -d "/c/Program Files/Microsoft Visual Studio"/*/*/VC/Redist/MSVC/*/"$cpu"/Microsoft.VC*.O*MP/vcomp140.dll | tail -1)"
+    redist="$(ls -d "/c/Program Files/Microsoft Visual Studio"/*/*/VC/Redist/MSVC/*/"$cpu"/Microsoft.VC*.OpenMP/vcomp140.dll | tail -1)"
     cp "$redist" dist/Jimaku/
     (cd dist && 7z a -bso0 "Jimaku-Windows-$cpu.zip" Jimaku)
     ;;

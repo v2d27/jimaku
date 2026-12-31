@@ -7,7 +7,7 @@ on:
       system:
         description: Which system
         type: choice
-        options: [windows-2025, windows-11-arm, macos-15]
+        options: [windows-2025, macos-15]
         required: true
 permissions:
   contents: read

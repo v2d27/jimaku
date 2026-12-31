@@ -26,8 +26,8 @@ curl -fsSL https://github.com/v2d27/jimaku/releases/latest/download/install.sh |
 & ([scriptblock]::Create((irm https://github.com/v2d27/jimaku/releases/latest/download/install.ps1))) remove
 ```
 
-**By hand:** every [release](https://github.com/v2d27/jimaku/releases) has five packages: Ubuntu and Windows for x64
-(Intel and AMD) and arm64, macOS for arm64 (Apple chips), and their checksums in `SHA256SUMS`. A browser marks what it
+**By hand:** every [release](https://github.com/v2d27/jimaku/releases) has four packages: Ubuntu for x64 (Intel and AMD)
+and arm64, macOS for arm64 (Apple chips), Windows for x64, and their checksums in `SHA256SUMS`. A browser marks what it
 downloads, so macOS and Windows warn before the first start, because the program is not signed with a paid certificate:
 on macOS go to **System Settings > Privacy & Security > Open Anyway**, on Windows press **More info > Run anyway**. With
 the one command there is usually no such warning.
@@ -124,7 +124,7 @@ Jimaku works in the same way there, with these differences:
 
 | | macOS | Windows |
 |---|---|---|
-| Needs | A Mac with an Apple chip, macOS 14.6 or newer. Not made for Intel Macs | 64-bit, Windows 10 or 11 |
+| Needs | A Mac with an Apple chip, macOS 14.6 or newer. Not made for Intel Macs | Windows 10 or 11 on x64 (Intel or AMD). Not made for Windows on ARM |
 | Icon | In the bar at the top. No symbol in the Dock | Beside the clock, maybe behind the arrow |
 | Permission | Asks once whether Jimaku may record the sound of the computer, or the microphone. A new version asks again | None for the sound of the computer |
 
@@ -215,7 +215,7 @@ goes into `.tools` of this folder. The translation engine takes most of the firs
 | Workflow | When | What |
 |---|---|---|
 | `ci.yml` | Every change of the program | Tests on Ubuntu |
-| `release.yml` | A tag from `tools/release.sh`; without a release when the libraries change, or by hand | Builds and tests all five packages, and publishes them |
+| `release.yml` | A tag from `tools/release.sh`; without a release when the libraries change, or by hand | Builds and tests all four packages, and publishes them |
 | `try.yml` | By hand | Uses the program on macOS or Windows like a person would, and keeps the pictures (`tools/try`) |
 
 Scripts for the hidden desktop are in `tools/session`:

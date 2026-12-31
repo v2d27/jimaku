@@ -33,7 +33,6 @@ jobs:
           - { name: Linux-arm64, runner: ubuntu-24.04-arm }
           - { name: macOS-arm64, runner: macos-15 }
           - { name: Windows-x64, runner: windows-2025 }
-          - { name: Windows-arm64, runner: windows-11-arm }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
@@ -89,7 +88,7 @@ jobs:
           merge-multiple: true
       - run: |
           (cd dist && sha256sum Jimaku-* > SHA256SUMS && cat SHA256SUMS)
-          [[ "$(wc -l < dist/SHA256SUMS)" == 5 ]]
+          [[ "$(wc -l < dist/SHA256SUMS)" == 4 ]]
           gh release create "$GITHUB_REF_NAME" dist/* install.sh install.ps1 --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

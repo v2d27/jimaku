@@ -39,7 +39,7 @@ One command, without administrator rights. It chooses the right package for your
 curl -fsSL https://github.com/v2d27/jimaku/releases/latest/download/install.sh | bash
 ```
 
-**Windows** 10 or 11, 64-bit, in PowerShell:
+**Windows** 10 or 11 with an Intel or AMD processor, in PowerShell:
 
 ```powershell
 irm https://github.com/v2d27/jimaku/releases/latest/download/install.ps1 | iex

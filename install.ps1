@@ -26,9 +26,10 @@ function Invoke-JimakuSetup([string]$Action) {
   }
   if ($Action -ne 'install') { throw "unknown option `"$Action`"" }
 
-  $cpu = if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64') { 'arm64' } else { 'x64' }
   if (-not [Environment]::Is64BitOperatingSystem) { throw 'Jimaku needs a 64-bit Windows 10 or 11.' }
-  $package = "Jimaku-Windows-$cpu.zip"
+  $arm = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment').PROCESSOR_ARCHITECTURE -eq 'ARM64'
+  if ($arm) { throw 'Jimaku is not made for Windows on ARM.' }
+  $package = 'Jimaku-Windows-x64.zip'
   $tmp = Join-Path ([IO.Path]::GetTempPath()) "jimaku-$([Guid]::NewGuid())"
   New-Item $tmp -ItemType Directory | Out-Null
   try {
