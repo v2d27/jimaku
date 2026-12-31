@@ -99,5 +99,3 @@ More: [all settings, commands and how it works](docs/reference.md)
 [PolyForm Noncommercial 1.0.0](LICENSE): you may use, change and share Jimaku for free, but not for commercial purposes.
 The libraries in it have their own licences, `THIRD-PARTY.txt` in every package lists them. The models for the
 translation are downloaded separately and have [their own](docs/reference.md#translation) too.
-
-[![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-whitebg.png)](https://slint.dev)
